@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fitness App</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0b1020; --bg2:#111a33; --card:#0f1730cc; --border:#2a3866;
+      --text:#e8eeff; --muted:#a7b4dd; --accent:#7c5cff;
+    }
+    body{
+      min-height:100vh;
+      background: radial-gradient(1200px 700px at 15% 10%, #1c2a5a 0%, transparent 55%),
+                  radial-gradient(900px 600px at 85% 0%, #2a1d5a 0%, transparent 55%),
+                  linear-gradient(180deg, var(--bg1), var(--bg2));
+      color:var(--text);
+    }
+    .glass{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 50px rgba(0,0,0,.35);
+    }
+    .brand{
+      letter-spacing:.5px;
+      font-weight:800;
+    }
+    .muted{ color:var(--muted); }
+    .btn-accent{
+      background: linear-gradient(135deg, var(--accent), #4fd1ff);
+      border:0;
+      color:#061026;
+      font-weight:700;
+    }
+    .btn-accent:hover{ filter:brightness(1.02); }
+    .nav-pills .nav-link{
+      color:var(--muted);
+      border:1px solid transparent;
+      border-radius:999px;
+    }
+    .nav-pills .nav-link.active{
+      background: rgba(124,92,255,.18);
+      border:1px solid rgba(124,92,255,.55);
+      color:var(--text);
+    }
+    .table{
+      --bs-table-bg: transparent;
+      --bs-table-color: var(--text);
+      --bs-table-border-color: rgba(255,255,255,.08);
+    }
+    .form-control, .form-select{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text);
+    }
+    .form-control::placeholder{ color: rgba(232,238,255,.55); }
+    .form-control:focus, .form-select:focus{
+      box-shadow: 0 0 0 .2rem rgba(124,92,255,.20);
+      border-color: rgba(124,92,255,.55);
+    }
+    .badge-soft{
+      background: rgba(79,209,255,.15);
+      border:1px solid rgba(79,209,255,.35);
+      color:#c8f3ff;
+    }
+    .divider{ height:1px; background:rgba(255,255,255,.08); }
+    .click{ cursor:pointer; }
+  </style>
+</head>
+
+<body>
+  <div class="container py-4 py-md-5">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center justify-content-between mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-lightning-charge-fill text-info fs-4"></i>
+          <h1 class="h3 m-0 brand">Fitness App</h1>
+        </div>
+        <div class="muted">JWT • Bookings • Classes • Trainers • Memberships</div>
+      </div>
+
+      <div class="d-flex gap-2 align-items-center">
+        <div id="userBadge" class="d-none glass px-3 py-2">
+          <div class="small muted">Logged as</div>
+          <div class="fw-bold" id="userEmail">—</div>
+        </div>
+        <button id="btnLogout" class="btn btn-outline-light d-none">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Auth Card -->
+    <div id="authCard" class="glass p-4 p-md-5">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <h2 class="h4 mb-2">Welcome 👋</h2>
+          <p class="muted mb-4">
+            Войди или зарегистрируйся, чтобы бронировать занятия. Токен сохраняется в браузере.
+          </p>
+
+          <ul class="muted small mb-0">
+            <li>Login → получаем JWT</li>
+            <li>Authorization: Bearer TOKEN</li>
+            <li>Bookings создаются только для авторизованного пользователя</li>
+          </ul>
+        </div>
+
+        <div class="col-lg-7">
+          <ul class="nav nav-pills gap-2 mb-3" id="authTabs">
+            <li class="nav-item"><button class="nav-link active" data-tab="login">Login</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="register">Register</button></li>
+          </ul>
+
+          <div class="divider mb-3"></div>
+
+          <!-- Login -->
+          <form id="loginForm" class="d-block">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label muted">Email</label>
+                <input class="form-control" name="email" type="email" placeholder="newuser@mail.com" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label muted">Password</label>
+                <input class="form-control" name="password" type="password" placeholder="123456" required />
+              </div>
+              <div class="col-12 d-flex gap-2 align-items-center">
+                <button class="btn btn-accent px-4" type="submit">
+                  <i class="bi bi-shield-lock me-1"></i>Login
+                </button>
+                <span class="small muted">После входа откроется Dashboard</span>
+              </div>
+            </div>
+          </form>
+
+          <!-- Register -->
+          <form id="registerForm" class="d-none">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label muted">Name</label>
+                <input class="form-control" name="name" placeholder="New User" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label muted">Email</label>
+                <input class="form-control" name="email" type="email" placeholder="newuser@mail.com" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label muted">Password</label>
+                <input class="form-control" name="password" type="password" placeholder="123456" required />
+              </div>
+              <div class="col-12 d-flex gap-2 align-items-center">
+                <button class="btn btn-accent px-4" type="submit">
+                  <i class="bi bi-person-plus me-1"></i>Create account
+                </button>
+                <span class="small muted">Потом можно сразу Login</span>
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-3">
+            <div id="authMsg" class="small muted"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dash" class="d-none mt-4">
+      <div class="glass p-3 p-md-4 mb-3">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+          <ul class="nav nav-pills gap-2" id="dashTabs">
+            <li class="nav-item"><button class="nav-link active" data-tab="classes"><i class="bi bi-calendar2-week me-1"></i>Classes</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="bookings"><i class="bi bi-bookmark-check me-1"></i>My Bookings</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="trainers"><i class="bi bi-person-badge me-1"></i>Trainers</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="memberships"><i class="bi bi-credit-card me-1"></i>Memberships</button></li>
+          </ul>
+
+          <div class="d-flex gap-2">
+            <button id="btnRefresh" class="btn btn-outline-light">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="row g-3">
+        <div class="col-12">
+          <div id="panel" class="glass p-3 p-md-4">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div>
+                <div class="h5 m-0" id="panelTitle">Classes</div>
+                <div class="muted small" id="panelSubtitle">Browse classes and book with one click</div>
+              </div>
+              <div id="panelBadge" class="badge badge-soft rounded-pill px-3 py-2">Ready</div>
+            </div>
+            <div class="divider my-3"></div>
+
+            <div id="content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+      <div id="toast" class="toast text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body" id="toastBody">—</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
